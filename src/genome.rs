@@ -197,11 +197,10 @@ mod tests {
     #[test]
     fn test_dial_position() {
         let g = MusicalGenome::zeros();
-        let (h, _r, _s) = g.dial_position();
-        let _s = _s; // use
+        let (h, r, s) = g.dial_position();
         assert!((h - 0.0).abs() < 1e-10);
-        assert!((_r - 0.0).abs() < 1e-10);
-        assert!((_s - 0.0).abs() < 1e-10);
+        assert!((r - 0.0).abs() < 1e-10);
+        assert!((s - 0.0).abs() < 1e-10);
     }
 
     #[test]
@@ -237,6 +236,7 @@ mod tests {
         // Should be roughly around (3.2, 2.8, 2.5)
         assert!(h > 2.0 && h < 4.5, "h={}", h);
         assert!(r > 1.5 && r < 4.0, "r={}", r);
+        assert!(s > 1.5 && s < 4.0, "s={}", s);
     }
 
     #[test]
@@ -249,7 +249,7 @@ mod tests {
     fn test_random() {
         let mut rng = test_rng();
         let g = MusicalGenome::random(&mut rng);
-        assert!(g.genes().iter().all(|&v| v >= 0.0 && v <= 5.0));
+        assert!(g.genes().iter().all(|&v| (0.0..=5.0).contains(&v)));
     }
 
     #[test]

@@ -6,8 +6,8 @@
 use flux_genome::{
     arithmetic_crossover, blend_crossover, conservation_score, decode_tradition, dial_distance,
     encode_tradition, gaussian_mutation, inversion_mutation, novelty_score, uniform_crossover,
-    uniform_mutation, EvolutionLog, GeneticAlgorithm, MusicalGenome, TRADITION_NAMES,
-    TRADITION_GENOMES,
+    uniform_mutation, EvolutionLog, GeneticAlgorithm, MusicalGenome, TRADITION_GENOMES,
+    TRADITION_NAMES,
 };
 use rand::rngs::StdRng;
 use rand::SeedableRng;
@@ -117,7 +117,11 @@ fn test_blend_crossover_alpha_zero() {
     let b = MusicalGenome::new(&[4.0; 25]);
     let child = blend_crossover(&a, &b, 0.0, &mut seeded_rng(5));
     for &g in child.genes() {
-        assert!(g >= 2.0 - 1e-10 && g <= 4.0 + 1e-10, "gene {} outside [2,4]", g);
+        assert!(
+            (2.0 - 1e-10..=4.0 + 1e-10).contains(&g),
+            "gene {} outside [2,4]",
+            g
+        );
     }
 }
 
@@ -155,7 +159,7 @@ fn test_gaussian_mutation_clamping() {
     let g = MusicalGenome::new(&[2.5; 25]);
     let mutated = gaussian_mutation(&g, 1.0, 100.0, &mut seeded_rng(1));
     for &gene in mutated.genes() {
-        assert!(gene >= 0.0 && gene <= 5.0, "gene {} not clamped", gene);
+        assert!((0.0..=5.0).contains(&gene), "gene {} not clamped", gene);
     }
 }
 
@@ -164,7 +168,7 @@ fn test_uniform_mutation_clamping() {
     let g = MusicalGenome::new(&[2.5; 25]);
     let mutated = uniform_mutation(&g, 1.0, &mut seeded_rng(2));
     for &gene in mutated.genes() {
-        assert!(gene >= 0.0 && gene <= 5.0);
+        assert!((0.0..=5.0).contains(&gene));
     }
 }
 
@@ -244,7 +248,10 @@ fn test_conservation_score_negative_for_different() {
     let g1 = MusicalGenome::new(&[0.0; 25]);
     let g2 = MusicalGenome::new(&[5.0; 25]);
     let score = conservation_score(&g1, &g2);
-    assert!(score < 0.0, "conservation of different genomes should be negative");
+    assert!(
+        score < 0.0,
+        "conservation of different genomes should be negative"
+    );
 }
 
 // ============================================================================
@@ -254,7 +261,11 @@ fn test_conservation_score_negative_for_different() {
 #[test]
 fn test_all_traditions_have_genomes() {
     for name in TRADITION_NAMES {
-        assert!(TRADITION_GENOMES.get(name).is_some(), "Missing tradition genome: {}", name);
+        assert!(
+            TRADITION_GENOMES.get(name).is_some(),
+            "Missing tradition genome: {}",
+            name
+        );
     }
 }
 
@@ -262,9 +273,9 @@ fn test_all_traditions_have_genomes() {
 fn test_tradition_genomes_dial_positions_in_range() {
     for (name, genome) in TRADITION_GENOMES.iter() {
         let (h, r, s) = genome.dial_position();
-        assert!(h >= 0.0 && h <= 5.0, "{}: h={} out of range", name, h);
-        assert!(r >= 0.0 && r <= 5.0, "{}: r={} out of range", name, r);
-        assert!(s >= 0.0 && s <= 5.0, "{}: s={} out of range", name, s);
+        assert!((0.0..=5.0).contains(&h), "{}: h={} out of range", name, h);
+        assert!((0.0..=5.0).contains(&r), "{}: r={} out of range", name, r);
+        assert!((0.0..=5.0).contains(&s), "{}: s={} out of range", name, s);
     }
 }
 
@@ -295,7 +306,11 @@ fn test_tradition_metadata_deterministic() {
 fn test_evolution_log_empty_population() {
     let mut log = EvolutionLog::new();
     log.record(0, &[], (2.5, 2.5, 2.5));
-    assert_eq!(log.records.len(), 0, "empty population should not be recorded");
+    assert_eq!(
+        log.records.len(),
+        0,
+        "empty population should not be recorded"
+    );
 }
 
 #[test]
@@ -304,7 +319,10 @@ fn test_evolution_log_single_individual() {
     let pop = vec![MusicalGenome::new(&[2.5; 25])];
     log.record(0, &pop, (2.5, 2.5, 2.5));
     assert_eq!(log.records.len(), 1);
-    assert!(log.records[0].diversity.abs() < 1e-10, "single individual diversity should be 0");
+    assert!(
+        log.records[0].diversity.abs() < 1e-10,
+        "single individual diversity should be 0"
+    );
 }
 
 #[test]
@@ -374,12 +392,15 @@ fn test_ga_convergence_jazz_target() {
 
     let best = ga.best();
     let (h, r, s) = best.dial_position();
-    let dist = (h - jazz_centre.0).powi(2)
-        + (r - jazz_centre.1).powi(2)
-        + (s - jazz_centre.2).powi(2);
+    let dist =
+        (h - jazz_centre.0).powi(2) + (r - jazz_centre.1).powi(2) + (s - jazz_centre.2).powi(2);
     let dist = dist.sqrt();
 
-    assert!(dist < 1.5, "should converge near Jazz target, dist={}", dist);
+    assert!(
+        dist < 1.5,
+        "should converge near Jazz target, dist={}",
+        dist
+    );
 }
 
 #[test]
@@ -448,7 +469,11 @@ fn test_mutate_then_crossover_then_evaluate() {
 
     // Should be within reasonable bounds (max possible distance in [0,5]^3)
     let max_dist = (3.0 * 25.0_f64).sqrt(); // ~8.66
-    assert!(fitness <= max_dist, "fitness {} exceeds theoretical max", fitness);
+    assert!(
+        fitness <= max_dist,
+        "fitness {} exceeds theoretical max",
+        fitness
+    );
 }
 
 #[test]
@@ -460,16 +485,14 @@ fn test_evolution_produces_valid_genomes() {
     for genome in &ga.population {
         for &gene in genome.genes() {
             assert!(gene.is_finite(), "gene is not finite: {}", gene);
-            assert!(gene >= 0.0 && gene <= 5.0, "gene out of range: {}", gene);
+            assert!((0.0..=5.0).contains(&gene), "gene out of range: {}", gene);
         }
     }
 }
 
 #[test]
 fn test_novelty_finds_outlier() {
-    let population: Vec<MusicalGenome> = (0..10)
-        .map(|_| MusicalGenome::new(&[2.5; 25]))
-        .collect();
+    let population: Vec<MusicalGenome> = (0..10).map(|_| MusicalGenome::new(&[2.5; 25])).collect();
 
     let outlier = MusicalGenome::new(&[5.0; 25]);
     let novelty_outlier = novelty_score(&outlier, &population, 5);
