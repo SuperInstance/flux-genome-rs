@@ -106,7 +106,7 @@ mod tests {
         let child = blend_crossover(&parent_a(), &parent_b(), 0.5, &mut rng);
         // Should be between 0 and 5 (clamped)
         for &g in child.genes() {
-            assert!(g >= 0.0 && g <= 5.0);
+            assert!((0.0..=5.0).contains(&g));
         }
     }
 }

@@ -2,7 +2,7 @@
 //!
 //! Run with: `cargo run --example evolve_tradition`
 
-use flux_genome::{GeneticAlgorithm, MusicalGenome, TRADITION_GENOMES, TRADITION_NAMES};
+use flux_genome::{GeneticAlgorithm, TRADITION_GENOMES, TRADITION_NAMES};
 
 fn main() {
     // Target: West African polyrhythms
@@ -25,23 +25,37 @@ fn main() {
     // Initialize with ONLY non-African traditions — the GA must evolve toward WestAfrican
     // from Jazz, Classical, Rock, Blues, Electronic, etc. without being seeded with the answer
     let starting_traditions = [
-        "Jazz", "Classical", "Rock", "Blues", "Electronic",
-        "Hindustani", "Gamelan", "Gagaku", "FreeImprovisation",
+        "Jazz",
+        "Classical",
+        "Rock",
+        "Blues",
+        "Electronic",
+        "Hindustani",
+        "Gamelan",
+        "Gagaku",
+        "FreeImprovisation",
     ];
     ga.initialize(target, Some(&starting_traditions), Some(42));
 
     // Show initial best
     let initial = ga.best().clone();
-    println!("Generation  0: best fitness = {:.4}, dial = {:?}", 
-             initial.fitness(target), initial.dial_position());
+    println!(
+        "Generation  0: best fitness = {:.4}, dial = {:?}",
+        initial.fitness(target),
+        initial.dial_position()
+    );
 
     // Evolve in chunks, printing progress
     for chunk in 0..10 {
         ga.evolve(10);
         let gen = (chunk + 1) * 10;
         let best = ga.best();
-        println!("Generation {:2}: best fitness = {:.4}, dial = {:?}",
-                 gen, best.fitness(target), best.dial_position());
+        println!(
+            "Generation {:2}: best fitness = {:.4}, dial = {:?}",
+            gen,
+            best.fitness(target),
+            best.dial_position()
+        );
     }
 
     // Final report
@@ -63,7 +77,10 @@ fn main() {
             }
         }
     }
-    println!("Closest tradition: {} (distance {:.4})", closest.0, closest.1);
+    println!(
+        "Closest tradition: {} (distance {:.4})",
+        closest.0, closest.1
+    );
 
     // Show evolution log stats
     println!();
